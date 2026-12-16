@@ -793,9 +793,14 @@ fn run_interp(
         let (tx_out, rx_out) = sync_channel::<OutChunk>(1);
         let writer = std::thread::spawn(move || -> Result<(), String> {
             let mut stdin = enc_in;
+            // 逐帧读临时 PNG，但不要为每张图重新分配内存。
+            let mut data = Vec::new();
             for c in rx_out {
                 for file in &c.files {
-                    let data = std::fs::read(file).map_err(|e| format!("读取插帧结果失败: {e}"))?;
+                    data.clear();
+                    std::fs::File::open(file)
+                        .and_then(|mut png| png.read_to_end(&mut data))
+                        .map_err(|e| format!("读取插帧结果失败: {e}"))?;
                     stdin.write_all(&data).map_err(|e| format!("写入编码器失败: {e}"))?;
                 }
                 for d in &c.dirs {
