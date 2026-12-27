@@ -439,6 +439,8 @@ fn setup_style(ctx: &egui::Context) {
     }
     ctx.set_fonts(fonts);
 
+    // 固定深色：默认跟随系统，系统是浅色模式时会切到没设过配色的浅色主题
+    ctx.set_theme(egui::Theme::Dark);
     let mut v = egui::Visuals::dark();
     v.panel_fill = BG;
     v.window_fill = CARD;
